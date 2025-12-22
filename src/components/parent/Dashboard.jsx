@@ -18,26 +18,21 @@ export default function Dashboard() {
     try {
       const response = await childrenAPI.getAll();
       setChildren(response.data);
-    } catch (error) {
-      console.error('Failed to load children:', error);
+    } catch (err) {
+      console.error('Failed to load children:', err);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
   };
 
   return (
     <div style={styles.container}>
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>👋 Welcome, {user?.full_name}!</h1>
-          <p style={styles.subtitle}>Manage your children's learning</p>
+          <h1 style={styles.title}>Parent Dashboard</h1>
+          <p style={styles.subtitle}>Welcome, {user?.full_name}!</p>
         </div>
-        <button onClick={handleLogout} style={styles.logoutBtn}>
+        <button onClick={logout} style={styles.logoutBtn}>
           Logout
         </button>
       </div>
@@ -46,10 +41,7 @@ export default function Dashboard() {
         <div style={styles.section}>
           <div style={styles.sectionHeader}>
             <h2>Your Children</h2>
-            <button
-              onClick={() => setShowAddChild(true)}
-              style={styles.addBtn}
-            >
+            <button onClick={() => setShowAddChild(true)} style={styles.addBtn}>
               + Add Child
             </button>
           </div>
@@ -59,10 +51,7 @@ export default function Dashboard() {
           ) : children.length === 0 ? (
             <div style={styles.emptyState}>
               <p style={styles.emptyText}>No children added yet</p>
-              <button
-                onClick={() => setShowAddChild(true)}
-                style={styles.primaryBtn}
-              >
+              <button onClick={() => setShowAddChild(true)} style={styles.primaryBtn}>
                 Add Your First Child
               </button>
             </div>
@@ -70,8 +59,8 @@ export default function Dashboard() {
             <div style={styles.childrenGrid}>
               {children.map((child) => (
                 <div key={child.id} style={styles.childCard}>
-                  <div style={styles.childAvatar}>
-                    {child.name[0].toUpperCase()}
+                  <div style={styles.childIcon}>
+                    {child.name.charAt(0).toUpperCase()}
                   </div>
                   <h3 style={styles.childName}>{child.name}</h3>
                   <p style={styles.childInfo}>
@@ -113,6 +102,12 @@ function AddChildModal({ onClose, onSuccess }) {
     grade_level: '1st',
     pin: '',
     language: 'english',
+    // Accessibility options
+    has_autism: false,
+    has_dyslexia: false,
+    has_adhd: false,
+    is_visual_learner: false,
+    use_simplified_language: false,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -142,7 +137,7 @@ function AddChildModal({ onClose, onSuccess }) {
 
   return (
     <div style={styles.modalOverlay} onClick={onClose}>
-      <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div style={styles.modalLarge} onClick={(e) => e.stopPropagation()}>
         <h2 style={styles.modalTitle}>Add Child Profile</h2>
 
         <form onSubmit={handleSubmit} style={styles.form}>
@@ -199,6 +194,88 @@ function AddChildModal({ onClose, onSuccess }) {
               placeholder="1234"
               style={styles.input}
             />
+          </div>
+
+          {/* Learning Accommodations Section */}
+          <div style={styles.formGroup}>
+            <label style={styles.sectionLabel}>
+              🌟 Learning Accommodations (Optional)
+            </label>
+            <p style={styles.helpText}>
+              Select any that apply to customize Nia's teaching style for your child
+            </p>
+
+            <div style={styles.checkboxGroup}>
+              <label style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.has_autism}
+                  onChange={(e) => setFormData({ ...formData, has_autism: e.target.checked })}
+                  style={styles.checkbox}
+                />
+                <span style={styles.checkboxText}>
+                  <strong>Autism Spectrum Disorder</strong>
+                  <br />
+                  <small>Uses literal language, structured responses, avoids idioms</small>
+                </span>
+              </label>
+
+              <label style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.has_dyslexia}
+                  onChange={(e) => setFormData({ ...formData, has_dyslexia: e.target.checked })}
+                  style={styles.checkbox}
+                />
+                <span style={styles.checkboxText}>
+                  <strong>Dyslexia</strong>
+                  <br />
+                  <small>Simple sentences, clear formatting, common words</small>
+                </span>
+              </label>
+
+              <label style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.has_adhd}
+                  onChange={(e) => setFormData({ ...formData, has_adhd: e.target.checked })}
+                  style={styles.checkbox}
+                />
+                <span style={styles.checkboxText}>
+                  <strong>ADHD</strong>
+                  <br />
+                  <small>Concise responses, bullet points, frequent engagement</small>
+                </span>
+              </label>
+
+              <label style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.is_visual_learner}
+                  onChange={(e) => setFormData({ ...formData, is_visual_learner: e.target.checked })}
+                  style={styles.checkbox}
+                />
+                <span style={styles.checkboxText}>
+                  <strong>Visual Learner</strong>
+                  <br />
+                  <small>Spatial descriptions, suggests visual representations</small>
+                </span>
+              </label>
+
+              <label style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.use_simplified_language}
+                  onChange={(e) => setFormData({ ...formData, use_simplified_language: e.target.checked })}
+                  style={styles.checkbox}
+                />
+                <span style={styles.checkboxText}>
+                  <strong>Simplified Language</strong>
+                  <br />
+                  <small>Very simple words, short sentences, basic vocabulary</small>
+                </span>
+              </label>
+            </div>
           </div>
 
           <div style={styles.modalButtons}>
@@ -282,14 +359,14 @@ const styles = {
     marginBottom: '20px',
   },
   primaryBtn: {
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    background: '#667eea',
     color: 'white',
-    padding: '14px 28px',
+    padding: '15px 30px',
     border: 'none',
-    borderRadius: '10px',
-    fontSize: '1.1rem',
-    fontWeight: '600',
+    borderRadius: '8px',
     cursor: 'pointer',
+    fontSize: '1rem',
+    fontWeight: '600',
   },
   childrenGrid: {
     display: 'grid',
@@ -298,33 +375,31 @@ const styles = {
   },
   childCard: {
     background: '#f8f9fa',
-    padding: '30px',
-    borderRadius: '15px',
+    padding: '25px',
+    borderRadius: '12px',
     textAlign: 'center',
-    transition: 'transform 0.2s',
-    cursor: 'pointer',
   },
-  childAvatar: {
+  childIcon: {
     width: '80px',
     height: '80px',
     borderRadius: '50%',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    background: '#667eea',
+    color: 'white',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '0 auto 15px',
     fontSize: '2rem',
-    color: 'white',
     fontWeight: 'bold',
+    margin: '0 auto 15px',
   },
   childName: {
     fontSize: '1.3rem',
-    margin: '10px 0',
+    margin: '0 0 10px 0',
     color: '#333',
   },
   childInfo: {
     color: '#666',
-    marginBottom: '20px',
+    margin: '0 0 20px 0',
   },
   selectBtn: {
     background: '#667eea',
@@ -333,8 +408,8 @@ const styles = {
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
-    fontWeight: '600',
     width: '100%',
+    fontWeight: '600',
   },
   modalOverlay: {
     position: 'fixed',
@@ -348,17 +423,17 @@ const styles = {
     justifyContent: 'center',
     zIndex: 1000,
   },
-  modal: {
+  modalLarge: {
     background: 'white',
-    borderRadius: '20px',
-    padding: '40px',
-    maxWidth: '500px',
+    borderRadius: '15px',
+    padding: '30px',
+    maxWidth: '600px',
     width: '90%',
     maxHeight: '90vh',
-    overflow: 'auto',
+    overflowY: 'auto',
   },
   modalTitle: {
-    marginBottom: '30px',
+    margin: '0 0 25px 0',
     fontSize: '1.8rem',
     color: '#333',
   },
@@ -370,11 +445,23 @@ const styles = {
   formGroup: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '8px',
   },
   label: {
+    marginBottom: '8px',
     fontWeight: '600',
     color: '#333',
+  },
+  sectionLabel: {
+    display: 'block',
+    fontSize: '1.1rem',
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: '8px',
+  },
+  helpText: {
+    color: '#666',
+    fontSize: '0.9rem',
+    margin: '0 0 15px 0',
   },
   input: {
     padding: '12px',
@@ -382,33 +469,62 @@ const styles = {
     borderRadius: '8px',
     fontSize: '1rem',
   },
+  checkboxGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+  },
+  checkboxLabel: {
+    display: 'flex',
+    alignItems: 'start',
+    padding: '12px',
+    background: '#f8f9fa',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    transition: 'background 0.2s',
+    border: '2px solid transparent',
+  },
+  checkbox: {
+    width: '20px',
+    height: '20px',
+    marginRight: '12px',
+    marginTop: '2px',
+    cursor: 'pointer',
+    accentColor: '#667eea',
+  },
+  checkboxText: {
+    flex: 1,
+    color: '#333',
+    fontSize: '0.95rem',
+  },
   error: {
     background: '#fee',
     color: '#c33',
     padding: '12px',
     borderRadius: '8px',
+    marginBottom: '15px',
   },
   modalButtons: {
     display: 'flex',
-    gap: '10px',
-    marginTop: '20px',
+    gap: '15px',
+    marginTop: '10px',
   },
   cancelBtn: {
     flex: 1,
     padding: '12px',
-    border: '2px solid #ddd',
+    background: '#e0e0e0',
+    border: 'none',
     borderRadius: '8px',
-    background: 'white',
     cursor: 'pointer',
     fontWeight: '600',
   },
   submitBtn: {
     flex: 1,
     padding: '12px',
-    border: 'none',
-    borderRadius: '8px',
     background: '#667eea',
     color: 'white',
+    border: 'none',
+    borderRadius: '8px',
     cursor: 'pointer',
     fontWeight: '600',
   },
